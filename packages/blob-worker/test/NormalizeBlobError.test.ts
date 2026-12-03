@@ -2,7 +2,7 @@ import { test, expect } from '@jest/globals'
 import { normalizeBlobError } from '../src/parts/NormalizeBlobError/NormalizeBlobError.ts'
 
 class ProgressEvent {
-  target: any = null
+  target: { readonly error?: Error } | null = null
 }
 
 Object.defineProperty(globalThis, 'ProgressEvent', { value: ProgressEvent })
