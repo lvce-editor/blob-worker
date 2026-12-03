@@ -2,7 +2,7 @@ import { base64StringToBlob, binaryStringToBlob, blobToBinaryString } from '../B
 import { handleMessagePort } from '../HandleMessagePort/HandleMessagePort.ts'
 import { terminate } from '../Terminate/Terminate.ts'
 
-export const commandMap: Record<string, any> = {
+export const commandMap = {
   'Blob.base64StringToBlob': base64StringToBlob,
   'Blob.binaryStringToBlob': binaryStringToBlob,
   'Blob.blobToBinaryString': blobToBinaryString,

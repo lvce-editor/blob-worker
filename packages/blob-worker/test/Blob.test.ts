@@ -1,13 +1,15 @@
 import { test, expect } from '@jest/globals'
 import * as BlobModule from '../src/parts/Blob/Blob.ts'
 
+type ReaderEventHandler = (event: { readonly target: Readonly<EventTarget> | null }) => void
+
 Object.defineProperties(globalThis, {
   FileReader: {
     value: class FileReader extends EventTarget {
       error: Error | null = null
-      onerror: ((event: any) => void) | null = null
-      onload: ((event: any) => void) | null = null
-      onloadend: ((event: any) => void) | null = null
+      onerror: ReaderEventHandler | null = null
+      onload: ReaderEventHandler | null = null
+      onloadend: ReaderEventHandler | null = null
       readyState: number = 0
       result: string | ArrayBuffer | null = null
 
@@ -45,11 +47,11 @@ Object.defineProperties(globalThis, {
   },
   ProgressEvent: {
     value: class ProgressEvent extends Event {
-      target: any
+      override readonly target: Readonly<EventTarget> | null
 
-      constructor(type: string, init?: any) {
+      constructor(type: string, init?: Readonly<EventInit> & { readonly target?: Readonly<EventTarget> }) {
         super(type, init)
-        this.target = init?.target
+        this.target = init?.target ?? null
       }
     },
   },

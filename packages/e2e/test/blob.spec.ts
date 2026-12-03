@@ -1,10 +1,18 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
+interface BlobCommandResult {
+  readonly 'Blob.base64StringToBlob': Blob
+  readonly 'Blob.binaryStringToBlob': Blob
+  readonly 'Blob.blobToBinaryString': string
+}
+
+type InvokeBlobCommand = <Method extends keyof BlobCommandResult>(method: Method, ...params: unknown[]) => Promise<BlobCommandResult[Method]>
+
 // Keep Blobs inside the browser so the round trip also tests structured cloning
 // across the candidate worker's actual RPC boundary.
 declare global {
-  var invokeBlobCommand: (method: string, ...params: unknown[]) => Promise<any>
+  var invokeBlobCommand: InvokeBlobCommand
   var disposeBlobWorker: () => void
 }
 
@@ -22,7 +30,7 @@ test.beforeEach(async ({ page }) => {
     const worker = new Worker('/worker.js', { type: 'module' })
     const { port1, port2 } = new MessageChannel()
     let nextId = 1
-    const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>()
+    const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
     port1.onmessage = ({ data }) => {
       const callback = pending.get(data.id)
       if (!callback) {
@@ -35,13 +43,14 @@ test.beforeEach(async ({ page }) => {
         callback.resolve(data.result)
       }
     }
-    globalThis.invokeBlobCommand = (method, ...params) => {
+    const invoke = (method: keyof BlobCommandResult, ...params: unknown[]): Promise<unknown> => {
       const id = nextId++
       return new Promise((resolve, reject) => {
         pending.set(id, { reject, resolve })
         port1.postMessage({ id, jsonrpc: '2.0', method, params })
       })
     }
+    globalThis.invokeBlobCommand = invoke as InvokeBlobCommand
     globalThis.disposeBlobWorker = () => {
       port1.close()
       worker.terminate()
