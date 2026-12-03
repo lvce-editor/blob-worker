@@ -10,8 +10,7 @@
     },
     "packages/build": {
       "entry": ["src/build.ts", "src/build-static.ts", "src/dev.ts", "src/measureMemory.ts", "src/computeNodeModulesCacheKey.ts"],
-      "project": ["src/**/*.js", "src/**/*.ts"],
-      "ignoreDependencies": ["esbuild"]
+      "project": ["src/**/*.js", "src/**/*.ts"]
     },
     "packages/e2e": {
       "entry": ["src/**/*.ts", "test/**/*.ts", "test/blob-rpc.js"],
