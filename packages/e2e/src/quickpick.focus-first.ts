@@ -1,8 +1,8 @@
-import type { Test } from '@lvce-editor/test-with-playwright'
+import type { Test, TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'quickpick.focus-first'
 
-export const test: Test = async ({ Command, expect, Locator, QuickPick }) => {
+export const test: Test = async ({ expect, Locator, QuickPick }: Pick<TestApi, 'expect' | 'Locator' | 'QuickPick'>) => {
   // arrange
   await QuickPick.open()
   await QuickPick.setValue('> Layout')
