@@ -17,9 +17,6 @@ test('handleMessagePort should create RPC with rpcId', async () => {
   await expect(handleMessagePort(mockPort, 123)).resolves.not.toThrow()
 
   // Clean up the RPC and message port
-  const rpc = get(123)
-  if (rpc) {
-    await rpc.dispose()
-  }
+  await get(123).dispose()
   mockPort.close()
 })

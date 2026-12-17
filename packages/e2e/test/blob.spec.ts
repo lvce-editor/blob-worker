@@ -17,7 +17,8 @@ type InvokeBlobCommand = <Method extends keyof BlobCommandResult>(method: Method
 // across the candidate worker's actual RPC boundary.
 declare global {
   var invokeBlobCommand: InvokeBlobCommand
-  var disposeBlobWorker: () => Promise<void>
+  // Unset until beforeEach has created the worker.
+  var disposeBlobWorker: (() => Promise<void>) | undefined
 }
 
 interface BrowserRpc {
